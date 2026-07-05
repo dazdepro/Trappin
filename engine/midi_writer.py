@@ -22,8 +22,6 @@ class MidiWriter:
     TICKS_PER_BEAT = 480
     BEATS_PER_BAR = 4
 
-    DEFAULT_OCTAVE = 4
-
     NOTE_TO_SEMITONE = {
         "C": 0,
         "C#": 1,
@@ -43,7 +41,7 @@ class MidiWriter:
     def note_to_midi(
         cls,
         note: str,
-        octave: int = DEFAULT_OCTAVE
+        octave: int
     ) -> int:
         """
         Convert a note name into a MIDI note number.
@@ -59,7 +57,7 @@ class MidiWriter:
         beat: float
     ) -> int:
         """
-        Convert a beat position into MIDI ticks.
+        Convert beat positions into MIDI ticks.
         """
 
         return round(beat * cls.TICKS_PER_BEAT)
@@ -71,9 +69,6 @@ class MidiWriter:
         tempo: int,
         output_file: str = "output/trappin_phrase.mid"
     ) -> Path:
-        """
-        Export a Phrase to a MIDI file.
-        """
 
         midi = MidiFile()
 
@@ -82,11 +77,17 @@ class MidiWriter:
         midi.tracks.append(track)
 
         track.append(
+
             MetaMessage(
+
                 "set_tempo",
+
                 tempo=bpm2tempo(tempo),
+
                 time=0
+
             )
+
         )
 
         current_tick = 0
@@ -94,44 +95,78 @@ class MidiWriter:
         for bar_index, bar in enumerate(phrase.bars):
 
             notes = bar.melody.notes
+
             beats = bar.melody.rhythm
+
+            octave = bar.melody.octave
 
             bar_start = bar_index * cls.BEATS_PER_BAR
 
             for index, note in enumerate(notes):
 
                 absolute_start = bar_start + beats[index]
-                start_tick = cls.beat_to_ticks(absolute_start)
+
+                start_tick = cls.beat_to_ticks(
+                    absolute_start
+                )
 
                 if index < len(beats) - 1:
-                    absolute_end = bar_start + beats[index + 1]
+
+                    absolute_end = (
+                        bar_start
+                        + beats[index + 1]
+                    )
+
                 else:
-                    absolute_end = bar_start + cls.BEATS_PER_BAR
 
-                end_tick = cls.beat_to_ticks(absolute_end)
+                    absolute_end = (
+                        bar_start
+                        + cls.BEATS_PER_BAR
+                    )
 
-                midi_note = cls.note_to_midi(note)
+                end_tick = cls.beat_to_ticks(
+                    absolute_end
+                )
+
+                midi_note = cls.note_to_midi(
+                    note,
+                    octave
+                )
 
                 delta = start_tick - current_tick
 
                 track.append(
+
                     Message(
+
                         "note_on",
+
                         note=midi_note,
+
                         velocity=100,
+
                         time=delta
+
                     )
+
                 )
 
                 duration = end_tick - start_tick
 
                 track.append(
+
                     Message(
+
                         "note_off",
+
                         note=midi_note,
+
                         velocity=64,
+
                         time=duration
+
                     )
+
                 )
 
                 current_tick = end_tick

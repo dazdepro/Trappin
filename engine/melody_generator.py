@@ -8,6 +8,7 @@ from engine.data_loader import DataLoader
 from engine.melody_models import Melody
 from engine.music.scales import ScaleEngine
 from engine.pattern_loader import PatternLoader
+from engine.register_engine import RegisterEngine
 from engine.rhythm_selector import RhythmSelector
 
 
@@ -89,6 +90,10 @@ class MelodyGenerator:
 
         ]
 
+        register = RegisterEngine.choose(
+            self.rules.style_name
+        )
+
         return Melody(
 
             pattern_name=melody_pattern.name,
@@ -99,6 +104,8 @@ class MelodyGenerator:
 
             rhythm_name=rhythm_pattern.name,
 
-            rhythm=rhythm_pattern.beats
+            rhythm=rhythm_pattern.beats,
+
+            octave=register.octave
 
         )
