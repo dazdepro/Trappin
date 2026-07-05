@@ -1,19 +1,18 @@
 """
-engine/phrase_models.py
+engine/pattern_models.py
 """
 
 from dataclasses import dataclass
 
-from engine.melody_models import Melody
-
 
 @dataclass(slots=True)
-class Phrase:
+class MelodyPattern:
+    """
+    Represents a reusable melody pattern loaded from a style pack.
+    """
 
-    bars: list[Melody]
-
-    total_bars: int
-
-    style_name: str
-
-    structure_name: str = ""
+    name: str
+    degrees: list[int]
+    weight: float
+    bars: int
+    energy: float
