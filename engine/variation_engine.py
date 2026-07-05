@@ -40,8 +40,8 @@ class VariationEngine:
         scale_notes = VariationEngine._scale_notes(context)
 
         notes = [
-            scale_notes[d - 1]
-            for d in degrees
+            scale_notes[degree - 1]
+            for degree in degrees
         ]
 
         return Melody(
@@ -70,12 +70,12 @@ class VariationEngine:
         indices = list(range(length))
         weights = []
 
-        for i in indices:
+        for index in indices:
 
-            if i == 0:
+            if index == 0:
                 weights.append(5)
 
-            elif i == length - 1:
+            elif index == length - 1:
                 weights.append(15)
 
             else:
@@ -172,15 +172,59 @@ class VariationEngine:
         context: CompositionContext,
         melody: Melody
     ) -> Melody:
+        """
+        Resolve the final note using simple
+        melodic movement rules.
+
+        The goal is to preserve the identity
+        of the phrase while encouraging a
+        satisfying ending.
+        """
 
         degrees = melody.degrees.copy()
 
-        if degrees[-1] not in (1, 5):
-            degrees[-1] = random.choices(
-                [1, 5],
+        last = degrees[-1]
+
+        # Already stable
+        if last in (1, 5):
+            target = last
+
+        # Leading tone resolves home
+        elif last == 7:
+            target = 1
+
+        # Supertonic resolves home
+        elif last == 2:
+            target = 1
+
+        # Mediant is already fairly stable
+        elif last == 3:
+            target = random.choices(
+                [3, 1],
                 weights=[70, 30],
                 k=1
             )[0]
+
+        # Subdominant prefers dominant
+        elif last == 4:
+            target = random.choices(
+                [5, 3],
+                weights=[60, 40],
+                k=1
+            )[0]
+
+        # Submediant often falls to dominant
+        elif last == 6:
+            target = random.choices(
+                [5, 1],
+                weights=[70, 30],
+                k=1
+            )[0]
+
+        else:
+            target = 1
+
+        degrees[-1] = target
 
         return VariationEngine._build_melody(
             context,
