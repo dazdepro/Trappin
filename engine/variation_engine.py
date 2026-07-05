@@ -50,7 +50,9 @@ class VariationEngine:
             notes=notes,
             degrees=degrees,
             rhythm_name=original.rhythm_name,
-            rhythm=original.rhythm.copy()
+            rhythm=original.rhythm.copy(),
+            octave=original.octave,
+            velocities=original.velocities.copy()
         )
 
     @staticmethod
@@ -94,9 +96,7 @@ class VariationEngine:
 
         degrees = melody.degrees.copy()
 
-        index = VariationEngine._choose_note_index(
-            len(degrees)
-        )
+        index = VariationEngine._choose_note_index(len(degrees))
 
         current = degrees[index]
 
@@ -128,9 +128,7 @@ class VariationEngine:
 
         if len(degrees) > 1:
 
-            index = VariationEngine._choose_note_index(
-                len(degrees)
-            )
+            index = VariationEngine._choose_note_index(len(degrees))
 
             if index > 0:
                 degrees[index] = degrees[index - 1]
@@ -150,9 +148,7 @@ class VariationEngine:
 
         degrees = melody.degrees.copy()
 
-        index = VariationEngine._choose_note_index(
-            len(degrees)
-        )
+        index = VariationEngine._choose_note_index(len(degrees))
 
         current = degrees[index]
 

@@ -10,6 +10,7 @@ from engine.music.scales import ScaleEngine
 from engine.pattern_loader import PatternLoader
 from engine.register_engine import RegisterEngine
 from engine.rhythm_selector import RhythmSelector
+from engine.velocity_engine import VelocityEngine
 
 
 class MelodyGenerator:
@@ -94,6 +95,11 @@ class MelodyGenerator:
             self.rules.style_name
         )
 
+        velocities = VelocityEngine.generate(
+            melody_pattern.energy,
+            len(notes)
+        )
+
         return Melody(
 
             pattern_name=melody_pattern.name,
@@ -106,6 +112,8 @@ class MelodyGenerator:
 
             rhythm=rhythm_pattern.beats,
 
-            octave=register.octave
+            octave=register.octave,
+
+            velocities=velocities
 
         )

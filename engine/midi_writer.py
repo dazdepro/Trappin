@@ -43,9 +43,6 @@ class MidiWriter:
         note: str,
         octave: int
     ) -> int:
-        """
-        Convert a note name into a MIDI note number.
-        """
 
         semitone = cls.NOTE_TO_SEMITONE[note]
 
@@ -56,9 +53,6 @@ class MidiWriter:
         cls,
         beat: float
     ) -> int:
-        """
-        Convert beat positions into MIDI ticks.
-        """
 
         return round(beat * cls.TICKS_PER_BEAT)
 
@@ -98,13 +92,18 @@ class MidiWriter:
 
             beats = bar.melody.rhythm
 
+            velocities = bar.melody.velocities
+
             octave = bar.melody.octave
 
             bar_start = bar_index * cls.BEATS_PER_BAR
 
             for index, note in enumerate(notes):
 
-                absolute_start = bar_start + beats[index]
+                absolute_start = (
+                    bar_start
+                    + beats[index]
+                )
 
                 start_tick = cls.beat_to_ticks(
                     absolute_start
@@ -143,7 +142,7 @@ class MidiWriter:
 
                         note=midi_note,
 
-                        velocity=100,
+                        velocity=velocities[index],
 
                         time=delta
 
