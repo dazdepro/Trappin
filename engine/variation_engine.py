@@ -20,8 +20,8 @@ class VariationEngine:
         melody: Melody
     ) -> Melody:
         """
-        Create a musical variation while rebuilding
-        the notes from the updated scale degrees.
+        Create a variation using neighbouring scale degrees
+        whenever possible.
         """
 
         degrees = melody.degrees.copy()
@@ -31,14 +31,24 @@ class VariationEngine:
 
         index = random.randrange(len(degrees))
 
-        original_degree = degrees[index]
+        current = degrees[index]
 
-        possible = [1, 2, 3, 4, 5, 6, 7]
-        possible.remove(original_degree)
+        neighbours = []
 
-        degrees[index] = random.choice(possible)
+        if current > 1:
+            neighbours.append(current - 1)
 
-        # Load the selected scale
+        if current < 7:
+            neighbours.append(current + 1)
+
+        # Edge case (should never happen)
+        if not neighbours:
+            neighbours = [current]
+
+        degrees[index] = random.choice(neighbours)
+
+        # Build notes from updated degrees
+
         scales = DataLoader.load_scales()
 
         selected_scale = next(
@@ -51,7 +61,6 @@ class VariationEngine:
 
         )
 
-        # Build notes for the current key
         scale_notes = ScaleEngine.build_scale(
 
             context.rules.root_note,
@@ -62,9 +71,9 @@ class VariationEngine:
 
         notes = [
 
-            scale_notes[degree - 1]
+            scale_notes[d - 1]
 
-            for degree in degrees
+            for d in degrees
 
         ]
 
