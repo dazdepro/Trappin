@@ -4,6 +4,8 @@ engine/composition/intent_strategy.py
 Intent-specific musical behaviour.
 """
 
+import random
+
 from engine.composition_context import CompositionContext
 from engine.melody_models import Melody
 from engine.phrase_intent import PhraseIntent
@@ -11,10 +13,6 @@ from engine.variation_engine import VariationEngine
 
 
 class IntentStrategy:
-    """
-    Determines how a melody should be treated
-    based on its musical intent.
-    """
 
     def apply(
         self,
@@ -23,19 +21,58 @@ class IntentStrategy:
         intent: PhraseIntent
     ) -> Melody:
 
-        # Introduce:
-        # keep the original motif untouched.
-
+        # INTRODUCE
         if intent == PhraseIntent.INTRODUCE:
             return melody
 
-        # All other intents currently
-        # delegate to the Variation Engine.
-        # Future versions will become
-        # increasingly specialised.
+        # DEVELOP
+        if intent == PhraseIntent.DEVELOP:
 
-        return VariationEngine.vary(
+            technique = random.choices(
+
+                population=[
+                    "neighbor",
+                    "repeat",
+                    "passing"
+                ],
+
+                weights=[
+                    60,
+                    25,
+                    15
+                ],
+
+                k=1
+
+            )[0]
+
+            if technique == "neighbor":
+                return VariationEngine.neighbor(
+                    context,
+                    melody
+                )
+
+            if technique == "repeat":
+                return VariationEngine.repeat(
+                    context,
+                    melody
+                )
+
+            return VariationEngine.passing(
+                context,
+                melody
+            )
+
+        # CONTRAST
+        if intent == PhraseIntent.CONTRAST:
+
+            return VariationEngine.neighbor(
+                context,
+                melody
+            )
+
+        # RESOLVE
+        return VariationEngine.resolve(
             context,
-            melody,
-            intent
+            melody
         )
