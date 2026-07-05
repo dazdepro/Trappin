@@ -4,7 +4,8 @@ engine/phrase_builder.py
 
 from engine.composition_context import CompositionContext
 from engine.melody_generator import MelodyGenerator
-from engine.phrase_models import Phrase
+from engine.phrase_intent import PhraseIntent
+from engine.phrase_models import Phrase, PhraseBar
 from engine.phrase_structure_engine import PhraseStructureEngine
 from engine.variation_engine import VariationEngine
 
@@ -21,6 +22,19 @@ class PhraseBuilder:
 
         self.generator = MelodyGenerator(rules)
 
+    def _intent_for_bar(self, index, total_bars):
+
+        if index == 0:
+            return PhraseIntent.INTRODUCE
+
+        if index == total_bars - 1:
+            return PhraseIntent.RESOLVE
+
+        if index == total_bars // 2:
+            return PhraseIntent.CONTRAST
+
+        return PhraseIntent.DEVELOP
+
     def build(self):
 
         structure = PhraseStructureEngine.choose(
@@ -29,9 +43,15 @@ class PhraseBuilder:
 
         bars = []
 
-        for section in structure.bars:
+        total_bars = len(structure.bars)
 
-            # First appearance of this section
+        for index, section in enumerate(structure.bars):
+
+            intent = self._intent_for_bar(
+                index,
+                total_bars
+            )
+
             if section not in self.context.motifs:
 
                 melody = self.generator.generate(
@@ -46,28 +66,32 @@ class PhraseBuilder:
                     melody.pattern_name
                 )
 
-                bars.append(melody)
-
-            # Repeated appearance of this section
             else:
 
                 self.context.motif_usage[section] += 1
 
-                variation = VariationEngine.vary(
-
+                melody = VariationEngine.vary(
                     self.context,
-
                     self.context.motifs[section]
+                )
+
+            bars.append(
+
+                PhraseBar(
+
+                    melody=melody,
+
+                    intent=intent
 
                 )
 
-                bars.append(variation)
+            )
 
         return Phrase(
 
             bars=bars,
 
-            total_bars=len(bars),
+            total_bars=total_bars,
 
             style_name=self.rules.style_name,
 
