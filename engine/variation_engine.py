@@ -10,6 +10,7 @@ from engine.composition_context import CompositionContext
 from engine.data_loader import DataLoader
 from engine.melody_models import Melody
 from engine.music.scales import ScaleEngine
+from engine.phrase_intent import PhraseIntent
 
 
 class VariationEngine:
@@ -17,37 +18,46 @@ class VariationEngine:
     @staticmethod
     def vary(
         context: CompositionContext,
-        melody: Melody
+        melody: Melody,
+        intent: PhraseIntent
     ) -> Melody:
         """
-        Create a variation using neighbouring scale degrees
-        whenever possible.
+        Create a variation based on the musical intent.
         """
 
         degrees = melody.degrees.copy()
 
-        if len(degrees) < 2:
-            return melody
+        # -------------------------
+        # RESOLVE
+        # -------------------------
 
-        index = random.randrange(len(degrees))
+        if intent == PhraseIntent.RESOLVE:
 
-        current = degrees[index]
+            # Strongly resolve the final note
+            degrees[-1] = random.choice([1, 5])
 
-        neighbours = []
+        else:
 
-        if current > 1:
-            neighbours.append(current - 1)
+            # Existing neighbour-tone behaviour
 
-        if current < 7:
-            neighbours.append(current + 1)
+            index = random.randrange(len(degrees))
 
-        # Edge case (should never happen)
-        if not neighbours:
-            neighbours = [current]
+            current = degrees[index]
 
-        degrees[index] = random.choice(neighbours)
+            neighbours = []
 
-        # Build notes from updated degrees
+            if current > 1:
+                neighbours.append(current - 1)
+
+            if current < 7:
+                neighbours.append(current + 1)
+
+            if neighbours:
+                degrees[index] = random.choice(neighbours)
+
+        # -------------------------
+        # Rebuild notes
+        # -------------------------
 
         scales = DataLoader.load_scales()
 

@@ -52,6 +52,7 @@ class PhraseBuilder:
                 total_bars
             )
 
+            # First occurrence of this section
             if section not in self.context.motifs:
 
                 melody = self.generator.generate(
@@ -66,13 +67,15 @@ class PhraseBuilder:
                     melody.pattern_name
                 )
 
+            # Repeated occurrence of this section
             else:
 
                 self.context.motif_usage[section] += 1
 
                 melody = VariationEngine.vary(
                     self.context,
-                    self.context.motifs[section]
+                    self.context.motifs[section],
+                    intent
                 )
 
             bars.append(
