@@ -16,35 +16,33 @@ class MelodyGenerator:
 
         self.rules = rules
 
-    def generate(self, exclude_patterns=None) -> Melody:
+    def generate(
+        self,
+        exclude_patterns=None
+    ) -> Melody:
 
         if exclude_patterns is None:
             exclude_patterns = []
 
-        # Load all melody patterns for the selected style
-        patterns = PatternLoader.load_melody_patterns(
+        melody_patterns = PatternLoader.load_melody_patterns(
             self.rules.style_name
         )
 
-        # Remove excluded patterns
         available_patterns = [
 
             pattern
 
-            for pattern in patterns
+            for pattern in melody_patterns
 
             if pattern.name not in exclude_patterns
 
         ]
 
-        # If every pattern has been excluded,
-        # allow them all again.
         if not available_patterns:
 
-            available_patterns = patterns
+            available_patterns = melody_patterns
 
-        # Choose one pattern using weights
-        pattern = random.choices(
+        melody_pattern = random.choices(
 
             available_patterns,
 
@@ -54,7 +52,20 @@ class MelodyGenerator:
 
         )[0]
 
-        # Load available scales
+        rhythm_patterns = PatternLoader.load_rhythm_patterns(
+            self.rules.style_name
+        )
+
+        rhythm_pattern = random.choices(
+
+            rhythm_patterns,
+
+            weights=[p.weight for p in rhythm_patterns],
+
+            k=1
+
+        )[0]
+
         scales = DataLoader.load_scales()
 
         selected_scale = next(
@@ -67,7 +78,6 @@ class MelodyGenerator:
 
         )
 
-        # Build notes for the selected key
         scale_notes = ScaleEngine.build_scale(
 
             self.rules.root_note,
@@ -78,18 +88,22 @@ class MelodyGenerator:
 
         notes = [
 
-            scale_notes[degree - 1]
+            scale_notes[d - 1]
 
-            for degree in pattern.degrees
+            for d in melody_pattern.degrees
 
         ]
 
         return Melody(
 
-            pattern_name=pattern.name,
+            pattern_name=melody_pattern.name,
 
             notes=notes,
 
-            degrees=pattern.degrees
+            degrees=melody_pattern.degrees,
+
+            rhythm_name=rhythm_pattern.name,
+
+            rhythm=rhythm_pattern.beats
 
         )

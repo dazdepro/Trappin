@@ -33,6 +33,7 @@ class VariationEngine:
     @staticmethod
     def _build_melody(
         context: CompositionContext,
+        original: Melody,
         pattern_name: str,
         degrees: list[int]
     ) -> Melody:
@@ -47,15 +48,13 @@ class VariationEngine:
         return Melody(
             pattern_name=pattern_name,
             notes=notes,
-            degrees=degrees
+            degrees=degrees,
+            rhythm_name=original.rhythm_name,
+            rhythm=original.rhythm.copy()
         )
 
     @staticmethod
     def _choose_note_index(length: int) -> int:
-        """
-        Preserve motif identity by favouring
-        middle notes over the first and last.
-        """
 
         if length == 1:
             return 0
@@ -114,6 +113,7 @@ class VariationEngine:
 
         return VariationEngine._build_melody(
             context,
+            melody,
             melody.pattern_name + " Variation",
             degrees
         )
@@ -137,6 +137,7 @@ class VariationEngine:
 
         return VariationEngine._build_melody(
             context,
+            melody,
             melody.pattern_name + " Repeat",
             degrees
         )
@@ -163,6 +164,7 @@ class VariationEngine:
 
         return VariationEngine._build_melody(
             context,
+            melody,
             melody.pattern_name + " Passing",
             degrees
         )
@@ -172,32 +174,20 @@ class VariationEngine:
         context: CompositionContext,
         melody: Melody
     ) -> Melody:
-        """
-        Resolve the final note using simple
-        melodic movement rules.
-
-        The goal is to preserve the identity
-        of the phrase while encouraging a
-        satisfying ending.
-        """
 
         degrees = melody.degrees.copy()
 
         last = degrees[-1]
 
-        # Already stable
         if last in (1, 5):
             target = last
 
-        # Leading tone resolves home
         elif last == 7:
             target = 1
 
-        # Supertonic resolves home
         elif last == 2:
             target = 1
 
-        # Mediant is already fairly stable
         elif last == 3:
             target = random.choices(
                 [3, 1],
@@ -205,7 +195,6 @@ class VariationEngine:
                 k=1
             )[0]
 
-        # Subdominant prefers dominant
         elif last == 4:
             target = random.choices(
                 [5, 3],
@@ -213,7 +202,6 @@ class VariationEngine:
                 k=1
             )[0]
 
-        # Submediant often falls to dominant
         elif last == 6:
             target = random.choices(
                 [5, 1],
@@ -228,6 +216,7 @@ class VariationEngine:
 
         return VariationEngine._build_melody(
             context,
+            melody,
             melody.pattern_name + " Resolve",
             degrees
         )
