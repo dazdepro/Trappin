@@ -8,6 +8,7 @@ from engine.data_loader import DataLoader
 from engine.melody_models import Melody
 from engine.music.scales import ScaleEngine
 from engine.pattern_loader import PatternLoader
+from engine.rhythm_selector import RhythmSelector
 
 
 class MelodyGenerator:
@@ -39,7 +40,6 @@ class MelodyGenerator:
         ]
 
         if not available_patterns:
-
             available_patterns = melody_patterns
 
         melody_pattern = random.choices(
@@ -56,15 +56,10 @@ class MelodyGenerator:
             self.rules.style_name
         )
 
-        rhythm_pattern = random.choices(
-
-            rhythm_patterns,
-
-            weights=[p.weight for p in rhythm_patterns],
-
-            k=1
-
-        )[0]
+        rhythm_pattern = RhythmSelector.choose(
+            melody_pattern.energy,
+            rhythm_patterns
+        )
 
         scales = DataLoader.load_scales()
 
@@ -88,9 +83,9 @@ class MelodyGenerator:
 
         notes = [
 
-            scale_notes[d - 1]
+            scale_notes[degree - 1]
 
-            for d in melody_pattern.degrees
+            for degree in melody_pattern.degrees
 
         ]
 
