@@ -2,12 +2,12 @@
 engine/phrase_builder.py
 """
 
+from engine.composition.composer import Composer
 from engine.composition_context import CompositionContext
 from engine.melody_generator import MelodyGenerator
 from engine.phrase_intent import PhraseIntent
 from engine.phrase_models import Phrase, PhraseBar
 from engine.phrase_structure_engine import PhraseStructureEngine
-from engine.variation_engine import VariationEngine
 
 
 class PhraseBuilder:
@@ -21,6 +21,8 @@ class PhraseBuilder:
         )
 
         self.generator = MelodyGenerator(rules)
+
+        self.composer = Composer()
 
     def _intent_for_bar(self, index, total_bars):
 
@@ -52,7 +54,7 @@ class PhraseBuilder:
                 total_bars
             )
 
-            # First occurrence of this section
+            # First appearance of this motif
             if section not in self.context.motifs:
 
                 melody = self.generator.generate(
@@ -67,12 +69,12 @@ class PhraseBuilder:
                     melody.pattern_name
                 )
 
-            # Repeated occurrence of this section
+            # Repeated motif
             else:
 
                 self.context.motif_usage[section] += 1
 
-                melody = VariationEngine.vary(
+                melody = self.composer.compose(
                     self.context,
                     self.context.motifs[section],
                     intent

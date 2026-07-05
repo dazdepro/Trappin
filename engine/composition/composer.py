@@ -1,20 +1,7 @@
 """
 engine/composition/composer.py
 
-The Composer is responsible for selecting and applying
-musical behaviours during composition.
-
-Version 0.9
-
-Current responsibility:
-    Delegate variation requests.
-
-Future responsibilities:
-    - Strategy selection
-    - Phrase development
-    - Energy control
-    - Rhythm decisions
-    - Harmonic movement
+Central musical decision maker.
 """
 
 from engine.composition_context import CompositionContext
@@ -25,21 +12,33 @@ from engine.variation_engine import VariationEngine
 
 class Composer:
     """
-    Central musical decision maker.
+    The Composer is responsible for musical decisions.
 
-    At the moment it simply delegates to the
-    Variation Engine.
+    PhraseBuilder should never communicate directly
+    with VariationEngine.
 
-    Future versions will select different
-    composition strategies.
+    Future versions will:
+        - Select composition strategies
+        - Control musical energy
+        - Shape phrase development
+        - Coordinate rhythm and harmony
     """
 
-    def vary(
+    def compose(
         self,
         context: CompositionContext,
         melody: Melody,
         intent: PhraseIntent
     ) -> Melody:
+        """
+        Compose the next version of a melody.
+
+        For Version 0.9 this simply delegates to the
+        Variation Engine.
+
+        Later this method will select different
+        musical strategies before applying them.
+        """
 
         return VariationEngine.vary(
             context,
