@@ -1,27 +1,14 @@
-from engine.config import config
+from engine.data_loader import DataLoader
 
 
 def main():
 
-    config.create_directories()
+    scales = DataLoader.load_scales()
 
-    print("Project Root:")
-    print(config.ROOT)
+    print("\nLoaded Scales\n")
 
-    print()
-
-    print("Data Folder:")
-    print(config.DATA)
-
-    print()
-
-    print("Configuration Folder:")
-    print(config.CONFIG)
-
-    print()
-
-    print("Output Folder:")
-    print(config.OUTPUT)
+    for scale in scales:
+        print(scale)
 
 
 if __name__ == "__main__":
