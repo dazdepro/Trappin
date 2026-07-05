@@ -2,13 +2,17 @@
 engine/rhythm_selector.py
 """
 
+import random
+
 from engine.pattern_models import RhythmPattern
 
 
 class RhythmSelector:
     """
-    Selects an appropriate rhythm pattern based
-    on the musical energy of the melody.
+    Selects a rhythm pattern based on the
+    energy level of the melody.
+
+    The mapping is completely data-driven.
     """
 
     @staticmethod
@@ -18,18 +22,41 @@ class RhythmSelector:
     ) -> RhythmPattern:
 
         if not rhythm_patterns:
-            raise ValueError("No rhythm patterns available.")
+            raise ValueError(
+                "No rhythm patterns available."
+            )
 
-        preferred_name = {
-            "low": "Straight Trap",
-            "medium": "Push Groove",
-            "high": "Late Accent"
-        }.get(melody_energy.lower(), "Straight Trap")
+        matching = [
 
-        for pattern in rhythm_patterns:
-            if pattern.name == preferred_name:
-                return pattern
+            pattern
 
-        # Fallback if the preferred rhythm
-        # does not exist in the style pack.
-        return rhythm_patterns[0]
+            for pattern in rhythm_patterns
+
+            if pattern.energy.lower() == melody_energy.lower()
+
+        ]
+
+        if matching:
+
+            return random.choices(
+
+                matching,
+
+                weights=[p.weight for p in matching],
+
+                k=1
+
+            )[0]
+
+        # Fallback if the style pack
+        # contains no matching rhythm.
+
+        return random.choices(
+
+            rhythm_patterns,
+
+            weights=[p.weight for p in rhythm_patterns],
+
+            k=1
+
+        )[0]

@@ -20,17 +20,18 @@ class MelodyPattern:
 
     bars: int
 
-    energy: float
+    energy: str
 
 
 @dataclass(slots=True)
 class RhythmPattern:
     """
-    Represents a reusable rhythm pattern loaded
-    from a style pack.
+    Represents a reusable rhythm pattern.
     """
 
     name: str
+
+    energy: str
 
     beats: list[float]
 
