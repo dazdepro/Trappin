@@ -46,3 +46,4 @@ class GeneratorSettings:
     arpeggio_intensity: float = 0.65
 
     seed: int = 12345
+    style: str = "Atlanta"

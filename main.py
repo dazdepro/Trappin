@@ -1,21 +1,14 @@
-from engine.data_loader import DataLoader
-from engine.settings import GeneratorSettings
+from engine.pattern_loader import PatternLoader
 
 
 def main():
 
-    settings = GeneratorSettings()
+    patterns = PatternLoader.load_melody_patterns("Atlanta")
 
-    scales = DataLoader.load_scales()
+    print("\n=== ATLANTA MELODY PATTERNS ===\n")
 
-    print("\n=== TRAPPIN SETTINGS ===\n")
-
-    print(settings)
-
-    print("\n=== AVAILABLE SCALES ===\n")
-
-    for scale in scales:
-        print(f"• {scale.name}")
+    for pattern in patterns:
+        print(pattern)
 
 
 if __name__ == "__main__":

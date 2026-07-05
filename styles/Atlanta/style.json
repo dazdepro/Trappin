@@ -1,0 +1,43 @@
+{
+  "name": "Atlanta",
+
+  "description": "Modern Atlanta trap composition profile.",
+
+  "tempo": {
+    "minimum": 135,
+    "preferred": 145,
+    "maximum": 155
+  },
+
+  "scale_preferences": [
+    "Minor",
+    "Harmonic Minor",
+    "Minor Pentatonic",
+    "Dorian"
+  ],
+
+  "melody": {
+    "density": 0.65,
+    "complexity": 0.70,
+    "octave_jump_probability": 0.25,
+    "repetition": 0.80
+  },
+
+  "rhythm": {
+    "syncopation": 0.75,
+    "triplet_probability": 0.30,
+    "rest_probability": 0.15
+  },
+
+  "arpeggio": {
+    "style": "Trap Lead",
+    "speed": "Fast",
+    "octaves": 2
+  },
+
+  "humanization": {
+    "timing": 0.10,
+    "velocity": 0.12,
+    "length": 0.05
+  }
+}

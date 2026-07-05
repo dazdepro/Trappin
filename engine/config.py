@@ -23,6 +23,7 @@ class Config:
         self.DOCS = self.ROOT / "docs"
         self.OUTPUT = self.ROOT / "output"
         self.CONFIG = self.ROOT / "config"
+        self.STYLES = self.ROOT / "styles"
 
         # Configuration Files
         self.SETTINGS = self.CONFIG / "settings.json"
@@ -42,6 +43,7 @@ class Config:
             self.DOCS,
             self.OUTPUT,
             self.CONFIG,
+            self.STYLES,
         ]
 
         for folder in folders:

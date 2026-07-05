@@ -1,0 +1,24 @@
+{
+  "structures": [
+    {
+      "name": "AABA",
+      "bars": ["A", "A", "B", "A"],
+      "weight": 10
+    },
+    {
+      "name": "ABAB",
+      "bars": ["A", "B", "A", "B"],
+      "weight": 8
+    },
+    {
+      "name": "ABBA",
+      "bars": ["A", "B", "B", "A"],
+      "weight": 6
+    },
+    {
+      "name": "ABCA",
+      "bars": ["A", "B", "C", "A"],
+      "weight": 4
+    }
+  ]
+}
