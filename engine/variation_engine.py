@@ -51,6 +51,43 @@ class VariationEngine:
         )
 
     @staticmethod
+    def _choose_note_index(length: int) -> int:
+        """
+        Preserve motif identity by favouring
+        middle notes over the first and last.
+        """
+
+        if length == 1:
+            return 0
+
+        if length == 2:
+            return random.choices(
+                [0, 1],
+                weights=[20, 80],
+                k=1
+            )[0]
+
+        indices = list(range(length))
+        weights = []
+
+        for i in indices:
+
+            if i == 0:
+                weights.append(5)
+
+            elif i == length - 1:
+                weights.append(15)
+
+            else:
+                weights.append(80)
+
+        return random.choices(
+            indices,
+            weights=weights,
+            k=1
+        )[0]
+
+    @staticmethod
     def neighbor(
         context: CompositionContext,
         melody: Melody
@@ -58,7 +95,9 @@ class VariationEngine:
 
         degrees = melody.degrees.copy()
 
-        index = random.randrange(len(degrees))
+        index = VariationEngine._choose_note_index(
+            len(degrees)
+        )
 
         current = degrees[index]
 
@@ -89,9 +128,12 @@ class VariationEngine:
 
         if len(degrees) > 1:
 
-            index = random.randrange(1, len(degrees))
+            index = VariationEngine._choose_note_index(
+                len(degrees)
+            )
 
-            degrees[index] = degrees[index - 1]
+            if index > 0:
+                degrees[index] = degrees[index - 1]
 
         return VariationEngine._build_melody(
             context,
@@ -107,12 +149,15 @@ class VariationEngine:
 
         degrees = melody.degrees.copy()
 
-        index = random.randrange(len(degrees))
+        index = VariationEngine._choose_note_index(
+            len(degrees)
+        )
 
         current = degrees[index]
 
         if current < 7:
             degrees[index] += 1
+
         elif current > 1:
             degrees[index] -= 1
 
@@ -130,7 +175,12 @@ class VariationEngine:
 
         degrees = melody.degrees.copy()
 
-        degrees[-1] = random.choice([1, 5])
+        if degrees[-1] not in (1, 5):
+            degrees[-1] = random.choices(
+                [1, 5],
+                weights=[70, 30],
+                k=1
+            )[0]
 
         return VariationEngine._build_melody(
             context,
