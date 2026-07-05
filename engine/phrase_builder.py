@@ -54,7 +54,6 @@ class PhraseBuilder:
                 total_bars
             )
 
-            # First appearance of this motif
             if section not in self.context.motifs:
 
                 melody = self.generator.generate(
@@ -69,7 +68,6 @@ class PhraseBuilder:
                     melody.pattern_name
                 )
 
-            # Repeated motif
             else:
 
                 self.context.motif_usage[section] += 1
