@@ -5,6 +5,7 @@ engine/phrase_builder.py
 from engine.melody_generator import MelodyGenerator
 from engine.phrase_models import Phrase
 from engine.phrase_structure_engine import PhraseStructureEngine
+from engine.variation_engine import VariationEngine
 
 
 class PhraseBuilder:
@@ -16,36 +17,56 @@ class PhraseBuilder:
 
     def build(self):
 
-        # Choose a phrase structure (AABA, ABAB, etc.)
+        # Choose phrase structure (AABA, ABAB, etc.)
         structure = PhraseStructureEngine.choose(
             self.rules.style_name
         )
 
-        # Dictionary to remember generated motifs
         motifs = {}
+
+        motif_usage = {}
+
+        used_patterns = []
 
         bars = []
 
         for section in structure.bars:
 
-            # Generate this motif only once
+            # First time we see this section
             if section not in motifs:
 
-                motifs[section] = self.generator.generate()
+                melody = self.generator.generate(
+                    exclude_patterns=used_patterns
+                )
 
-            # Reuse the motif
-            bars.append(
-                motifs[section]
-            )
+                motifs[section] = melody
+
+                motif_usage[section] = 1
+
+                used_patterns.append(
+                    melody.pattern_name
+                )
+
+                bars.append(melody)
+
+            else:
+
+                motif_usage[section] += 1
+
+                variation = VariationEngine.vary(
+                    motifs[section]
+                )
+
+                bars.append(variation)
 
         return Phrase(
 
-    bars=bars,
+            bars=bars,
 
-    total_bars=len(bars),
+            total_bars=len(bars),
 
-    style_name=self.rules.style_name,
+            style_name=self.rules.style_name,
 
-    structure_name=structure.name
+            structure_name=structure.name
 
-)
+        )
