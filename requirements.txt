@@ -1,0 +1,6 @@
+mido
+python-rtmidi
+PySide6
+numpy
+pytest
+rich
