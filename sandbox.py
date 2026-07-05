@@ -4,43 +4,34 @@ sandbox.py
 Development sandbox for testing Trappin.
 """
 
+from engine.midi_writer import MidiWriter
+from engine.phrase_builder import PhraseBuilder
+from engine.rule_engine import RuleEngine
 from engine.settings import GeneratorSettings
 from engine.style_loader import StyleLoader
-from engine.rule_engine import RuleEngine
-from engine.phrase_builder import PhraseBuilder
 
 
 def format_rhythm(rhythm: list[float]) -> str:
+    """
+    Format beat positions for display.
+    """
 
-    return "  ".join(
-
-        f"{beat:.1f}"
-
-        for beat in rhythm
-
-    )
+    return "  ".join(f"{beat:.1f}" for beat in rhythm)
 
 
 def main():
 
     settings = GeneratorSettings(
-
         root_note="F#",
-
         scale="Minor",
-
         style="Atlanta"
-
     )
 
     style = StyleLoader.load(settings.style)
 
     rules = RuleEngine.build(
-
         settings,
-
         style
-
     )
 
     phrase = PhraseBuilder(rules).build()
@@ -55,13 +46,7 @@ def main():
     print(f"Structure  : {phrase.structure_name}")
     print()
 
-    for index, bar in enumerate(
-
-        phrase.bars,
-
-        start=1
-
-    ):
+    for index, bar in enumerate(phrase.bars, start=1):
 
         print(f"Bar {index}")
 
@@ -69,7 +54,7 @@ def main():
 
         print(f"Pattern : {bar.melody.pattern_name}")
 
-        print(f"Rhythm : {bar.melody.rhythm_name}")
+        print(f"Rhythm  : {bar.melody.rhythm_name}")
 
         print("Degrees :", bar.melody.degrees)
 
@@ -78,6 +63,16 @@ def main():
         print("Notes   :", "  ".join(bar.melody.notes))
 
         print()
+
+    output_path = MidiWriter.write_phrase(
+        phrase=phrase,
+        tempo=rules.tempo
+    )
+
+    print("--------------------------------")
+    print("MIDI export completed")
+    print(f"Saved to: {output_path}")
+    print("--------------------------------")
 
 
 if __name__ == "__main__":
