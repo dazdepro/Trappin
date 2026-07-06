@@ -4,9 +4,6 @@ engine/performance/performance_manager.py
 Central manager for performance profiles.
 """
 
-from engine.performance.groove_processor import (
-    GrooveProcessor,
-)
 from engine.performance.performance_profile import (
     PerformanceProfile,
 )
@@ -17,8 +14,7 @@ from engine.performance.performance_profile_library import (
 
 class PerformanceManager:
     """
-    Manages the active performance profile for
-    the Performance Engine.
+    Manages the active performance profile.
     """
 
     _profile = PerformanceProfileLibrary.get(
@@ -34,14 +30,10 @@ class PerformanceManager:
         Activate a performance profile.
         """
 
-        profile = PerformanceProfileLibrary.get(
-            name
-        )
-
-        cls._profile = profile
-
-        GrooveProcessor.set_groove(
-            profile.groove
+        cls._profile = (
+            PerformanceProfileLibrary.get(
+                name
+            )
         )
 
     @classmethod

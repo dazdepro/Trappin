@@ -8,6 +8,9 @@ to rendered MIDI events.
 import random
 
 from engine.midi_event import MidiEvent
+from engine.performance.performance_manager import (
+    PerformanceManager,
+)
 from engine.performance.performance_processor import (
     PerformanceProcessor,
 )
@@ -15,11 +18,9 @@ from engine.performance.performance_processor import (
 
 class VelocityHumanizer(PerformanceProcessor):
     """
-    Applies subtle velocity variations while
+    Applies small velocity variations while
     preserving the musical character.
     """
-
-    MAX_VARIATION = 5
 
     MIN_VELOCITY = 1
 
@@ -34,27 +35,37 @@ class VelocityHumanizer(PerformanceProcessor):
         Apply subtle velocity variations.
         """
 
+        profile = PerformanceManager.profile()
+
         humanized = []
 
         for event in events:
 
             variation = random.randint(
-                -cls.MAX_VARIATION,
-                cls.MAX_VARIATION
+                -profile.velocity_variation,
+                profile.velocity_variation
             )
 
             velocity = max(
+
                 cls.MIN_VELOCITY,
+
                 min(
+
                     cls.MAX_VELOCITY,
+
                     event.velocity + variation
+
                 )
+
             )
 
             humanized.append(
+
                 event.copy(
                     velocity=velocity
                 )
+
             )
 
         return humanized

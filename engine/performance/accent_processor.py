@@ -5,6 +5,9 @@ Adds musical accents to important notes.
 """
 
 from engine.midi_event import MidiEvent
+from engine.performance.performance_manager import (
+    PerformanceManager,
+)
 from engine.performance.performance_processor import (
     PerformanceProcessor,
 )
@@ -15,10 +18,6 @@ class AccentProcessor(PerformanceProcessor):
     Applies expressive accents to structurally
     important notes.
     """
-
-    BAR_START_BOOST = 8
-
-    DOWNBEAT_BOOST = 4
 
     MAX_VELOCITY = 127
 
@@ -31,6 +30,8 @@ class AccentProcessor(PerformanceProcessor):
         Apply musical accents.
         """
 
+        profile = PerformanceManager.profile()
+
         accented = []
 
         for event in events:
@@ -39,11 +40,11 @@ class AccentProcessor(PerformanceProcessor):
 
             if event.is_bar_start:
 
-                velocity += cls.BAR_START_BOOST
+                velocity += profile.bar_start_accent
 
             elif event.beat == 0:
 
-                velocity += cls.DOWNBEAT_BOOST
+                velocity += profile.downbeat_accent
 
             velocity = min(
                 cls.MAX_VELOCITY,
@@ -51,9 +52,11 @@ class AccentProcessor(PerformanceProcessor):
             )
 
             accented.append(
+
                 event.copy(
                     velocity=velocity
                 )
+
             )
 
         return accented

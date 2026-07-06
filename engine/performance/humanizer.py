@@ -8,6 +8,9 @@ to rendered MIDI events.
 import random
 
 from engine.midi_event import MidiEvent
+from engine.performance.performance_manager import (
+    PerformanceManager,
+)
 from engine.performance.performance_processor import (
     PerformanceProcessor,
 )
@@ -19,8 +22,6 @@ class Humanizer(PerformanceProcessor):
     preserving the musical structure.
     """
 
-    MAX_SHIFT = 4
-
     @classmethod
     def apply(
         cls,
@@ -30,6 +31,8 @@ class Humanizer(PerformanceProcessor):
         Apply small timing deviations.
         """
 
+        profile = PerformanceManager.profile()
+
         humanized = []
 
         previous_start = 0
@@ -37,8 +40,8 @@ class Humanizer(PerformanceProcessor):
         for event in events:
 
             shift = random.randint(
-                -cls.MAX_SHIFT,
-                cls.MAX_SHIFT
+                -profile.timing_humanize,
+                profile.timing_humanize
             )
 
             start = max(
