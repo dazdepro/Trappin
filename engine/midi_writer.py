@@ -1,7 +1,8 @@
 """
 engine/midi_writer.py
 
-Exports generated phrases to MIDI.
+Exports generated phrases to MIDI using the
+performance rendering pipeline.
 """
 
 from pathlib import Path
@@ -12,14 +13,22 @@ from mido import MidiFile
 from mido import MidiTrack
 from mido import bpm2tempo
 
+from engine.midi_event import MidiEvent
+from engine.performance.performance_pipeline import PerformancePipeline
+
 
 class MidiWriter:
     """
-    Converts a generated phrase into
-    a standard MIDI file.
+    Converts generated phrases into a standard
+    MIDI file.
+
+    Notes are first rendered into MidiEvent
+    objects, then passed through the performance
+    pipeline before being written to disk.
     """
 
     TICKS_PER_BEAT = 480
+
     BEATS_PER_BAR = 4
 
     NOTE_TO_SEMITONE = {
@@ -43,6 +52,10 @@ class MidiWriter:
         note: str,
         octave: int
     ) -> int:
+        """
+        Convert a note name and octave into
+        a MIDI note number.
+        """
 
         semitone = cls.NOTE_TO_SEMITONE[note]
 
@@ -53,8 +66,104 @@ class MidiWriter:
         cls,
         beat: float
     ) -> int:
+        """
+        Convert beats into MIDI ticks.
+        """
 
-        return round(beat * cls.TICKS_PER_BEAT)
+        return round(
+            beat * cls.TICKS_PER_BEAT
+        )
+
+    @classmethod
+    def render_events(
+        cls,
+        phrase
+    ) -> list[MidiEvent]:
+        """
+        Render a phrase into MidiEvents.
+        """
+
+        events: list[MidiEvent] = []
+
+        for bar_index, bar in enumerate(phrase.bars):
+
+            melody = bar.melody
+
+            notes = melody.notes
+
+            beats = melody.rhythm
+
+            velocities = melody.velocities
+
+            octave = melody.octave
+
+            bar_start = (
+                bar_index *
+                cls.BEATS_PER_BAR
+            )
+
+            for index, note in enumerate(notes):
+
+                beat = beats[index]
+
+                absolute_start = (
+                    bar_start +
+                    beat
+                )
+
+                start_tick = cls.beat_to_ticks(
+                    absolute_start
+                )
+
+                if index < len(beats) - 1:
+
+                    absolute_end = (
+                        bar_start +
+                        beats[index + 1]
+                    )
+
+                else:
+
+                    absolute_end = (
+                        bar_start +
+                        cls.BEATS_PER_BAR
+                    )
+
+                end_tick = cls.beat_to_ticks(
+                    absolute_end
+                )
+
+                duration = max(
+                    1,
+                    end_tick - start_tick
+                )
+
+                events.append(
+
+                    MidiEvent(
+
+                        note=cls.note_to_midi(
+                            note,
+                            octave
+                        ),
+
+                        velocity=velocities[index],
+
+                        start_tick=start_tick,
+
+                        duration=duration,
+
+                        bar=bar_index,
+
+                        beat=beat,
+
+                        is_bar_start=(index == 0)
+
+                    )
+
+                )
+
+        return events
 
     @classmethod
     def write_phrase(
@@ -63,8 +172,13 @@ class MidiWriter:
         tempo: int,
         output_file: str = "output/trappin_phrase.mid"
     ) -> Path:
+        """
+        Export a generated phrase as a MIDI file.
+        """
 
-        midi = MidiFile()
+        midi = MidiFile(
+            ticks_per_beat=cls.TICKS_PER_BEAT
+        )
 
         track = MidiTrack()
 
@@ -76,7 +190,9 @@ class MidiWriter:
 
                 "set_tempo",
 
-                tempo=bpm2tempo(tempo),
+                tempo=bpm2tempo(
+                    tempo
+                ),
 
                 time=0
 
@@ -84,99 +200,76 @@ class MidiWriter:
 
         )
 
+        events = cls.render_events(
+            phrase
+        )
+
+        events = PerformancePipeline.process(
+            events
+        )
+
+        events.sort(
+            key=lambda event: event.start_tick
+        )
+
         current_tick = 0
 
-        for bar_index, bar in enumerate(phrase.bars):
+        for event in events:
 
-            notes = bar.melody.notes
+            delta = max(
+                0,
+                event.start_tick -
+                current_tick
+            )
 
-            beats = bar.melody.rhythm
+            track.append(
 
-            velocities = bar.melody.velocities
+                Message(
 
-            octave = bar.melody.octave
+                    "note_on",
 
-            bar_start = bar_index * cls.BEATS_PER_BAR
+                    note=event.note,
 
-            for index, note in enumerate(notes):
+                    velocity=event.velocity,
 
-                absolute_start = (
-                    bar_start
-                    + beats[index]
-                )
-
-                start_tick = cls.beat_to_ticks(
-                    absolute_start
-                )
-
-                if index < len(beats) - 1:
-
-                    absolute_end = (
-                        bar_start
-                        + beats[index + 1]
-                    )
-
-                else:
-
-                    absolute_end = (
-                        bar_start
-                        + cls.BEATS_PER_BAR
-                    )
-
-                end_tick = cls.beat_to_ticks(
-                    absolute_end
-                )
-
-                midi_note = cls.note_to_midi(
-                    note,
-                    octave
-                )
-
-                delta = start_tick - current_tick
-
-                track.append(
-
-                    Message(
-
-                        "note_on",
-
-                        note=midi_note,
-
-                        velocity=velocities[index],
-
-                        time=delta
-
-                    )
+                    time=delta
 
                 )
 
-                duration = end_tick - start_tick
+            )
 
-                track.append(
+            track.append(
 
-                    Message(
+                Message(
 
-                        "note_off",
+                    "note_off",
 
-                        note=midi_note,
+                    note=event.note,
 
-                        velocity=64,
+                    velocity=64,
 
-                        time=duration
-
-                    )
+                    time=event.duration
 
                 )
 
-                current_tick = end_tick
+            )
 
-        output_path = Path(output_file)
+            current_tick = (
+                event.start_tick +
+                event.duration
+            )
+
+        output_path = Path(
+            output_file
+        )
 
         output_path.parent.mkdir(
             parents=True,
             exist_ok=True
         )
 
-        midi.save(output_path)
+        midi.save(
+            output_path
+        )
 
         return output_path
