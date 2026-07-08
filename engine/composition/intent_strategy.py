@@ -6,6 +6,9 @@ Intent-specific musical behaviour.
 
 import random
 
+from engine.evolution_planner import (
+    EvolutionPlanner,
+)
 from engine.composition.musical_director import (
     MusicalDirector,
 )
@@ -82,22 +85,11 @@ class IntentStrategy:
         avoiding immediate repetition.
         """
 
-        #
-        # Preferred choice if it was not used
-        # on the previous bar.
-        #
-
         if (
             preferred in available
             and preferred != context.previous_variation
         ):
             return preferred
-
-        #
-        # Otherwise choose one of the remaining
-        # techniques using the style
-        # personality.
-        #
 
         alternatives = [
 
@@ -112,11 +104,8 @@ class IntentStrategy:
         if alternatives:
 
             weights = self._variation_weights(
-
                 context,
-
                 alternatives,
-
             )
 
             return random.choices(
@@ -129,17 +118,46 @@ class IntentStrategy:
 
             )[0]
 
-        #
-        # Fallback.
-        #
-
         return preferred
+
+    def _apply_variation(
+        self,
+        context: CompositionContext,
+        melody: Melody,
+        technique: str,
+    ) -> Melody:
+        """
+        Apply a single variation technique.
+        """
+
+        techniques = {
+
+            "neighbor":
+                VariationEngine.neighbor,
+
+            "passing":
+                VariationEngine.passing,
+
+            "repeat":
+                VariationEngine.repeat,
+
+            "resolve":
+                VariationEngine.resolve,
+
+        }
+
+        return techniques[
+            technique
+        ](
+            context,
+            melody,
+        )
 
     def apply(
         self,
         context: CompositionContext,
         melody: Melody,
-        intent: PhraseIntent
+        intent: PhraseIntent,
     ) -> Melody:
 
         decision = MusicalDirector.decide(
@@ -167,23 +185,73 @@ class IntentStrategy:
             return melody
 
         #
-        # DEVELOP
+        # Determine evolution plan
+        #
+
+        motif_usage = max(
+            context.motif_usage.values(),
+            default=1,
+        )
+
+        plan = EvolutionPlanner.plan(
+            context,
+            motif_usage,
+        )
+
+        #
+        # Resolve
+        #
+
+        if intent == PhraseIntent.RESOLVE:
+
+            context.remember_variation(
+                "resolve"
+            )
+
+            return VariationEngine.resolve(
+                context,
+                melody,
+            )
+
+        #
+        # Available techniques
         #
 
         if intent == PhraseIntent.DEVELOP:
 
-            techniques = {
+            available = [
 
-                "neighbor":
-                    VariationEngine.neighbor,
+                "neighbor",
 
-                "repeat":
-                    VariationEngine.repeat,
+                "repeat",
 
-                "passing":
-                    VariationEngine.passing,
+                "passing",
 
-            }
+            ]
+
+        else:
+
+            available = [
+
+                "neighbor",
+
+                "passing",
+
+            ]
+
+        #
+        # Apply evolution plan
+        #
+
+        evolved = melody
+
+        if plan.variation_count == 0:
+
+            return evolved
+
+        for _ in range(
+            plan.variation_count
+        ):
 
             technique = self._choose_technique(
 
@@ -191,9 +259,17 @@ class IntentStrategy:
 
                 decision.variation,
 
-                list(
-                    techniques.keys()
-                ),
+                available,
+
+            )
+
+            evolved = self._apply_variation(
+
+                context,
+
+                evolved,
+
+                technique,
 
             )
 
@@ -201,61 +277,4 @@ class IntentStrategy:
                 technique
             )
 
-            return techniques[
-                technique
-            ](
-                context,
-                melody
-            )
-
-        #
-        # CONTRAST
-        #
-
-        if intent == PhraseIntent.CONTRAST:
-
-            techniques = {
-
-                "neighbor":
-                    VariationEngine.neighbor,
-
-                "passing":
-                    VariationEngine.passing,
-
-            }
-
-            technique = self._choose_technique(
-
-                context,
-
-                decision.variation,
-
-                list(
-                    techniques.keys()
-                ),
-
-            )
-
-            context.remember_variation(
-                technique
-            )
-
-            return techniques[
-                technique
-            ](
-                context,
-                melody
-            )
-
-        #
-        # RESOLVE
-        #
-
-        context.remember_variation(
-            "resolve"
-        )
-
-        return VariationEngine.resolve(
-            context,
-            melody
-        )
+        return evolved
