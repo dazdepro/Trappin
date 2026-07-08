@@ -49,7 +49,7 @@ class CompositionContext:
         default_factory=list
     )
 
-    energy_history: list[str] = field(
+    energy_history: list[int] = field(
         default_factory=list
     )
 
@@ -68,7 +68,7 @@ class CompositionContext:
 
     def remember_energy(
         self,
-        energy: str
+        energy: int
     ) -> None:
 
         self.energy_history.append(
