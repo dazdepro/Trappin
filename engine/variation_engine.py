@@ -1,218 +1,87 @@
 """
 engine/variation_engine.py
 
-Musical variation techniques.
+Coordinates musical variation techniques.
 """
 
-import random
-
 from engine.composition_context import CompositionContext
-from engine.data_loader import DataLoader
 from engine.melody_models import Melody
-from engine.music.scales import ScaleEngine
+from engine.variation.neighbor import (
+    NeighborVariation,
+)
 
 
 class VariationEngine:
+    """
+    Coordinates all musical variation
+    techniques.
 
-    @staticmethod
-    def _scale_notes(context: CompositionContext):
-
-        scales = DataLoader.load_scales()
-
-        selected_scale = next(
-            scale
-            for scale in scales
-            if scale.name == context.rules.scale
-        )
-
-        return ScaleEngine.build_scale(
-            context.rules.root_note,
-            selected_scale
-        )
-
-    @staticmethod
-    def _build_melody(
-        context: CompositionContext,
-        original: Melody,
-        pattern_name: str,
-        degrees: list[int]
-    ) -> Melody:
-
-        scale_notes = VariationEngine._scale_notes(context)
-
-        notes = [
-            scale_notes[degree - 1]
-            for degree in degrees
-        ]
-
-        return Melody(
-            pattern_name=pattern_name,
-            notes=notes,
-            degrees=degrees,
-            rhythm_name=original.rhythm_name,
-            rhythm=original.rhythm.copy(),
-            octave=original.octave,
-            velocities=original.velocities.copy()
-        )
-
-    @staticmethod
-    def _choose_note_index(length: int) -> int:
-
-        if length == 1:
-            return 0
-
-        if length == 2:
-            return random.choices(
-                [0, 1],
-                weights=[20, 80],
-                k=1
-            )[0]
-
-        indices = list(range(length))
-        weights = []
-
-        for index in indices:
-
-            if index == 0:
-                weights.append(5)
-
-            elif index == length - 1:
-                weights.append(15)
-
-            else:
-                weights.append(80)
-
-        return random.choices(
-            indices,
-            weights=weights,
-            k=1
-        )[0]
+    Public methods remain unchanged so the
+    rest of the Composition Engine does not
+    need to change while the Variation Library
+    grows.
+    """
 
     @staticmethod
     def neighbor(
         context: CompositionContext,
-        melody: Melody
+        melody: Melody,
     ) -> Melody:
+        """
+        Apply neighbour-note variation.
+        """
 
-        degrees = melody.degrees.copy()
-
-        index = VariationEngine._choose_note_index(len(degrees))
-
-        current = degrees[index]
-
-        neighbours = []
-
-        if current > 1:
-            neighbours.append(current - 1)
-
-        if current < 7:
-            neighbours.append(current + 1)
-
-        if neighbours:
-            degrees[index] = random.choice(neighbours)
-
-        return VariationEngine._build_melody(
+        return NeighborVariation.apply(
             context,
             melody,
-            melody.pattern_name + " Variation",
-            degrees
         )
 
     @staticmethod
     def repeat(
         context: CompositionContext,
-        melody: Melody
+        melody: Melody,
     ) -> Melody:
+        """
+        Repeat variation.
 
-        degrees = melody.degrees.copy()
+        Temporary implementation.
+        This will be migrated during
+        Sprint 22.3.3.
+        """
 
-        if len(degrees) > 1:
-
-            index = VariationEngine._choose_note_index(len(degrees))
-
-            if index > 0:
-                degrees[index] = degrees[index - 1]
-
-        return VariationEngine._build_melody(
-            context,
-            melody,
-            melody.pattern_name + " Repeat",
-            degrees
+        raise NotImplementedError(
+            "RepeatVariation has not been "
+            "migrated yet."
         )
 
     @staticmethod
     def passing(
         context: CompositionContext,
-        melody: Melody
+        melody: Melody,
     ) -> Melody:
+        """
+        Passing-note variation.
 
-        degrees = melody.degrees.copy()
+        Temporary implementation.
+        """
 
-        index = VariationEngine._choose_note_index(len(degrees))
-
-        current = degrees[index]
-
-        if current < 7:
-            degrees[index] += 1
-
-        elif current > 1:
-            degrees[index] -= 1
-
-        return VariationEngine._build_melody(
-            context,
-            melody,
-            melody.pattern_name + " Passing",
-            degrees
+        raise NotImplementedError(
+            "PassingVariation has not been "
+            "migrated yet."
         )
 
     @staticmethod
     def resolve(
         context: CompositionContext,
-        melody: Melody
+        melody: Melody,
     ) -> Melody:
+        """
+        Resolution variation.
 
-        degrees = melody.degrees.copy()
+        Temporary implementation.
+        """
 
-        last = degrees[-1]
-
-        if last in (1, 5):
-            target = last
-
-        elif last == 7:
-            target = 1
-
-        elif last == 2:
-            target = 1
-
-        elif last == 3:
-            target = random.choices(
-                [3, 1],
-                weights=[70, 30],
-                k=1
-            )[0]
-
-        elif last == 4:
-            target = random.choices(
-                [5, 3],
-                weights=[60, 40],
-                k=1
-            )[0]
-
-        elif last == 6:
-            target = random.choices(
-                [5, 1],
-                weights=[70, 30],
-                k=1
-            )[0]
-
-        else:
-            target = 1
-
-        degrees[-1] = target
-
-        return VariationEngine._build_melody(
-            context,
-            melody,
-            melody.pattern_name + " Resolve",
-            degrees
+        raise NotImplementedError(
+            "ResolveVariation has not been "
+            "migrated yet."
         )

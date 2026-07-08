@@ -1,5 +1,5 @@
 """
-engine/composition/evolution_planner.py
+engine/evolution_planner.py
 
 Plans how a motif should evolve during a phrase.
 """
@@ -27,26 +27,44 @@ class EvolutionPlanner:
     Plans motif evolution across a phrase.
     """
 
+    DEFAULT_MAX_VARIATIONS = 2
+
     @staticmethod
     def plan(
         context: CompositionContext,
         motif_usage: int,
     ) -> EvolutionPlan:
         """
-        Return an evolution plan based on how
-        many times the motif has appeared.
+        Return an evolution plan based on
+        motif usage and the selected style
+        personality.
         """
 
         personality = context.personality
 
         preserve_identity = True
 
+        evolve_gradually = True
+
+        maximum_variations = (
+            EvolutionPlanner
+            .DEFAULT_MAX_VARIATIONS
+        )
+
         if personality is not None:
 
+            motif = personality.motif
+
             preserve_identity = (
-                personality
-                .motif
-                .preserve_identity
+                motif.preserve_identity
+            )
+
+            evolve_gradually = (
+                motif.evolve_gradually
+            )
+
+            maximum_variations = (
+                motif.maximum_variations
             )
 
         #
@@ -55,58 +73,41 @@ class EvolutionPlanner:
 
         if motif_usage <= 1:
 
-            return EvolutionPlan(
+            variation_count = 0
 
-                variation_count=0,
+        #
+        # Gradual evolution
+        #
 
-                preserve_identity=preserve_identity,
+        elif evolve_gradually:
 
-                prepare_resolution=False,
+            variation_count = min(
+
+                motif_usage - 1,
+
+                maximum_variations,
 
             )
 
         #
-        # Second appearance
+        # Immediate evolution
         #
 
-        if motif_usage == 2:
+        else:
 
-            return EvolutionPlan(
-
-                variation_count=1,
-
-                preserve_identity=preserve_identity,
-
-                prepare_resolution=False,
-
+            variation_count = (
+                maximum_variations
             )
-
-        #
-        # Third appearance
-        #
-
-        if motif_usage == 3:
-
-            return EvolutionPlan(
-
-                variation_count=2,
-
-                preserve_identity=preserve_identity,
-
-                prepare_resolution=False,
-
-            )
-
-        #
-        # Final appearances
-        #
 
         return EvolutionPlan(
 
-            variation_count=2,
+            variation_count=variation_count,
 
             preserve_identity=preserve_identity,
 
-            prepare_resolution=True,
+            prepare_resolution=(
+                motif_usage >
+                maximum_variations
+            ),
 
         )
