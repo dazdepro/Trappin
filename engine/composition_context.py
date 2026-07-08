@@ -61,9 +61,6 @@ class CompositionContext:
         self,
         variation: str
     ) -> None:
-        """
-        Store a variation technique.
-        """
 
         self.variation_history.append(
             variation
@@ -73,9 +70,6 @@ class CompositionContext:
         self,
         energy: str
     ) -> None:
-        """
-        Store the selected energy level.
-        """
 
         self.energy_history.append(
             energy
@@ -85,9 +79,6 @@ class CompositionContext:
         self,
         tension: str
     ) -> None:
-        """
-        Store the selected tension level.
-        """
 
         self.tension_history.append(
             tension
@@ -97,12 +88,8 @@ class CompositionContext:
     def previous_variation(
         self,
     ) -> str | None:
-        """
-        Return the previous variation.
-        """
 
         if not self.variation_history:
-
             return None
 
         return self.variation_history[-1]
@@ -111,12 +98,8 @@ class CompositionContext:
     def previous_energy(
         self,
     ) -> str | None:
-        """
-        Return the previous energy level.
-        """
 
         if not self.energy_history:
-
             return None
 
         return self.energy_history[-1]
@@ -125,12 +108,8 @@ class CompositionContext:
     def previous_tension(
         self,
     ) -> str | None:
-        """
-        Return the previous tension level.
-        """
 
         if not self.tension_history:
-
             return None
 
         return self.tension_history[-1]

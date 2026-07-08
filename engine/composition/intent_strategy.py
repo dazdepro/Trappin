@@ -21,19 +21,72 @@ class IntentStrategy:
     current phrase intent.
     """
 
+    def _choose_technique(
+        self,
+        context: CompositionContext,
+        preferred: str,
+        available: list[str],
+    ) -> str:
+        """
+        Choose a variation technique while
+        avoiding immediate repetition.
+        """
+
+        #
+        # Preferred choice if it was not used
+        # on the previous bar.
+        #
+
+        if (
+            preferred in available
+            and preferred != context.previous_variation
+        ):
+            return preferred
+
+        #
+        # Otherwise choose one of the remaining
+        # techniques.
+        #
+
+        alternatives = [
+
+            technique
+
+            for technique in available
+
+            if technique != context.previous_variation
+
+        ]
+
+        if alternatives:
+
+            return random.choice(
+                alternatives
+            )
+
+        #
+        # Fallback.
+        #
+
+        return preferred
+
     def apply(
         self,
         context: CompositionContext,
         melody: Melody,
         intent: PhraseIntent
     ) -> Melody:
-        """
-        Apply an appropriate musical variation
-        based on phrase intent.
-        """
 
         decision = MusicalDirector.decide(
             intent
+        )
+
+        context.remember_energy(
+            decision.energy
+        )
+
+        context.remember_tension(
+            decision.tension
         )
 
         #
@@ -41,6 +94,10 @@ class IntentStrategy:
         #
 
         if intent == PhraseIntent.INTRODUCE:
+
+            context.remember_variation(
+                "introduce"
+            )
 
             return melody
 
@@ -63,20 +120,23 @@ class IntentStrategy:
 
             }
 
-            preferred = techniques.get(
-                decision.variation
+            technique = self._choose_technique(
+
+                context,
+
+                decision.variation,
+
+                list(techniques.keys())
+
             )
 
-            if preferred is not None:
+            context.remember_variation(
+                technique
+            )
 
-                return preferred(
-                    context,
-                    melody
-                )
-
-            return random.choice(
-                list(techniques.values())
-            )(
+            return techniques[
+                technique
+            ](
                 context,
                 melody
             )
@@ -97,18 +157,23 @@ class IntentStrategy:
 
             }
 
-            preferred = techniques.get(
-                decision.variation
+            technique = self._choose_technique(
+
+                context,
+
+                decision.variation,
+
+                list(techniques.keys())
+
             )
 
-            if preferred is not None:
+            context.remember_variation(
+                technique
+            )
 
-                return preferred(
-                    context,
-                    melody
-                )
-
-            return VariationEngine.neighbor(
+            return techniques[
+                technique
+            ](
                 context,
                 melody
             )
@@ -116,6 +181,10 @@ class IntentStrategy:
         #
         # RESOLVE
         #
+
+        context.remember_variation(
+            "resolve"
+        )
 
         return VariationEngine.resolve(
             context,
