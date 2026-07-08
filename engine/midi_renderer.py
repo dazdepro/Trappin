@@ -10,15 +10,13 @@ humanization and writes no MIDI files.
 """
 
 from engine.midi_event import MidiEvent
-from engine.midi_writer import MidiWriter
+from engine.midi_utils import MidiUtils
 
 
 class MidiRenderer:
     """
     Renders phrases into MIDI events.
     """
-
-    BEATS_PER_BAR = 4
 
     @classmethod
     def render_phrase(
@@ -39,7 +37,8 @@ class MidiRenderer:
             melody = bar.melody
 
             bar_start = (
-                bar_index * cls.BEATS_PER_BAR
+                bar_index
+                * MidiUtils.BEATS_PER_BAR
             )
 
             notes = melody.notes
@@ -60,7 +59,7 @@ class MidiRenderer:
                 )
 
                 start_tick = (
-                    MidiWriter.beat_to_ticks(
+                    MidiUtils.beat_to_ticks(
                         absolute_start
                     )
                 )
@@ -76,11 +75,11 @@ class MidiRenderer:
 
                     absolute_end = (
                         bar_start
-                        + cls.BEATS_PER_BAR
+                        + MidiUtils.BEATS_PER_BAR
                     )
 
                 end_tick = (
-                    MidiWriter.beat_to_ticks(
+                    MidiUtils.beat_to_ticks(
                         absolute_end
                     )
                 )
@@ -89,7 +88,7 @@ class MidiRenderer:
 
                     MidiEvent(
 
-                        note=MidiWriter.note_to_midi(
+                        note=MidiUtils.note_to_midi(
                             note,
                             octave
                         ),
