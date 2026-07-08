@@ -7,6 +7,9 @@ the Composition Engine.
 
 from dataclasses import dataclass
 
+from engine.composition.energy_profile import (
+    EnergyProfile,
+)
 from engine.phrase_intent import PhraseIntent
 
 
@@ -15,14 +18,11 @@ class MusicalDecision:
     """
     Represents the desired musical direction
     for a phrase bar.
-
-    The MusicalDirector does not generate
-    melodies. It only decides what musical
-    characteristics the existing engines
-    should aim for.
     """
 
-    energy: str
+    energy: int
+
+    energy_description: str
 
     variation: str
 
@@ -44,11 +44,17 @@ class MusicalDirector:
         for the supplied phrase intent.
         """
 
+        energy = EnergyProfile.energy_for(
+            intent
+        )
+
         if intent == PhraseIntent.INTRODUCE:
 
             return MusicalDecision(
 
-                energy="medium",
+                energy=energy.value,
+
+                energy_description=energy.description,
 
                 variation="repeat",
 
@@ -60,7 +66,9 @@ class MusicalDirector:
 
             return MusicalDecision(
 
-                energy="high",
+                energy=energy.value,
+
+                energy_description=energy.description,
 
                 variation="neighbor",
 
@@ -72,7 +80,9 @@ class MusicalDirector:
 
             return MusicalDecision(
 
-                energy="low",
+                energy=energy.value,
+
+                energy_description=energy.description,
 
                 variation="passing",
 
@@ -82,7 +92,9 @@ class MusicalDirector:
 
         return MusicalDecision(
 
-            energy="medium",
+            energy=energy.value,
+
+            energy_description=energy.description,
 
             variation="resolve",
 
