@@ -8,6 +8,7 @@ from engine.melody_generator import MelodyGenerator
 from engine.phrase_intent import PhraseIntent
 from engine.phrase_models import Phrase, PhraseBar
 from engine.phrase_structure_engine import PhraseStructureEngine
+from engine.style_loader import StyleLoader
 
 
 class PhraseBuilder:
@@ -16,15 +17,29 @@ class PhraseBuilder:
 
         self.rules = rules
 
-        self.context = CompositionContext(
-            rules=rules
+        style = StyleLoader.load(
+            rules.style_name
         )
 
-        self.generator = MelodyGenerator(rules)
+        self.context = CompositionContext(
+
+            rules=rules,
+
+            personality=style.personality,
+
+        )
+
+        self.generator = MelodyGenerator(
+            rules
+        )
 
         self.composer = Composer()
 
-    def _intent_for_bar(self, index, total_bars):
+    def _intent_for_bar(
+        self,
+        index,
+        total_bars
+    ):
 
         if index == 0:
             return PhraseIntent.INTRODUCE
@@ -45,9 +60,13 @@ class PhraseBuilder:
 
         bars = []
 
-        total_bars = len(structure.bars)
+        total_bars = len(
+            structure.bars
+        )
 
-        for index, section in enumerate(structure.bars):
+        for index, section in enumerate(
+            structure.bars
+        ):
 
             intent = self._intent_for_bar(
                 index,
@@ -60,9 +79,13 @@ class PhraseBuilder:
                     exclude_patterns=self.context.used_patterns
                 )
 
-                self.context.motifs[section] = melody
+                self.context.motifs[
+                    section
+                ] = melody
 
-                self.context.motif_usage[section] = 1
+                self.context.motif_usage[
+                    section
+                ] = 1
 
                 self.context.used_patterns.append(
                     melody.pattern_name
@@ -70,11 +93,15 @@ class PhraseBuilder:
 
             else:
 
-                self.context.motif_usage[section] += 1
+                self.context.motif_usage[
+                    section
+                ] += 1
 
                 melody = self.composer.compose(
                     self.context,
-                    self.context.motifs[section],
+                    self.context.motifs[
+                        section
+                    ],
                     intent
                 )
 

@@ -6,7 +6,7 @@
   "tempo": {
     "minimum": 135,
     "preferred": 145,
-    "maximum": 155
+    "maximum": 160
   },
 
   "scale_preferences": [
@@ -39,5 +39,53 @@
     "timing": 0.10,
     "velocity": 0.12,
     "length": 0.05
+  },
+
+  "personality": {
+
+    "variation": {
+
+      "neighbor": 50,
+
+      "passing": 30,
+
+      "repeat": 15,
+
+      "resolve": 5
+
+    },
+
+    "phrase": {
+
+      "question_answer": true,
+
+      "avoid_repetition": true,
+
+      "gradual_development": true
+
+    },
+
+    "motif": {
+
+      "preserve_identity": true,
+
+      "evolve_gradually": true,
+
+      "maximum_variations": 3
+
+    },
+
+    "energy": {
+
+      "introduce": 40,
+
+      "develop": 70,
+
+      "contrast": 90,
+
+      "resolve": 45
+
+    }
+
   }
 }

@@ -7,6 +7,9 @@ Shared musical context used by every engine.
 from dataclasses import dataclass
 from dataclasses import field
 
+from engine.personality_models import (
+    StylePersonality,
+)
 from engine.rule_models import GenerationRules
 
 
@@ -22,6 +25,12 @@ class CompositionContext:
     """
 
     rules: GenerationRules
+
+    #
+    # Style personality
+    #
+
+    personality: StylePersonality | None = None
 
     #
     # Existing composition state
@@ -97,7 +106,7 @@ class CompositionContext:
     @property
     def previous_energy(
         self,
-    ) -> str | None:
+    ) -> int | None:
 
         if not self.energy_history:
             return None
