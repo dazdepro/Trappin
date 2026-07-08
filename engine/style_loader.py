@@ -1,16 +1,18 @@
 """
 engine/style_loader.py
 
-Loads Composition Styles from the styles folder
-and synchronizes the Performance Engine with the
-selected style.
+Loads Composition Styles from the styles folder.
 """
 
 import json
 
 from engine.config import config
-from engine.performance.performance_manager import (
-    PerformanceManager,
+from engine.personality_models import (
+    EnergyBehaviour,
+    MotifBehaviour,
+    PhraseBehaviour,
+    StylePersonality,
+    VariationPreferences,
 )
 from engine.style_models import (
     ArpeggioSettings,
@@ -29,10 +31,6 @@ class StyleLoader:
     def load(
         style_name: str
     ) -> CompositionStyle:
-        """
-        Load a composition style and synchronize
-        the active performance profile.
-        """
 
         style_file = (
             config.STYLES /
@@ -43,9 +41,7 @@ class StyleLoader:
         if not style_file.exists():
 
             raise FileNotFoundError(
-
                 f"Style '{style_name}' does not exist."
-
             )
 
         with style_file.open(
@@ -55,7 +51,38 @@ class StyleLoader:
 
             data = json.load(file)
 
-        style = CompositionStyle(
+        #
+        # Personality is optional to preserve
+        # backwards compatibility.
+        #
+
+        personality = None
+
+        if "personality" in data:
+
+            personality_data = data["personality"]
+
+            personality = StylePersonality(
+
+                variation=VariationPreferences(
+                    **personality_data["variation"]
+                ),
+
+                phrase=PhraseBehaviour(
+                    **personality_data["phrase"]
+                ),
+
+                motif=MotifBehaviour(
+                    **personality_data["motif"]
+                ),
+
+                energy=EnergyBehaviour(
+                    **personality_data["energy"]
+                ),
+
+            )
+
+        return CompositionStyle(
 
             name=data["name"],
 
@@ -84,24 +111,7 @@ class StyleLoader:
             humanization=HumanizationSettings(
                 **data["humanization"]
             ),
+
+            personality=personality,
+
         )
-
-        #
-        # Synchronize the Performance Engine.
-        #
-        # If no matching performance profile
-        # exists, continue using the current
-        # profile rather than failing.
-        #
-
-        try:
-
-            PerformanceManager.set_profile(
-                style.name
-            )
-
-        except ValueError:
-
-            pass
-
-        return style

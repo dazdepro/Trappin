@@ -1,4 +1,12 @@
+"""
+engine/style_models.py
+"""
+
 from dataclasses import dataclass
+
+from engine.personality_models import (
+    StylePersonality,
+)
 
 
 @dataclass(slots=True)
@@ -39,7 +47,12 @@ class HumanizationSettings:
 
 @dataclass(slots=True)
 class CompositionStyle:
+    """
+    Complete description of a musical style.
+    """
+
     name: str
+
     description: str
 
     tempo: TempoSettings
@@ -53,3 +66,5 @@ class CompositionStyle:
     arpeggio: ArpeggioSettings
 
     humanization: HumanizationSettings
+
+    personality: StylePersonality | None = None
