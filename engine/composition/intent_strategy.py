@@ -21,6 +21,56 @@ class IntentStrategy:
     current phrase intent.
     """
 
+    def _variation_weights(
+        self,
+        context: CompositionContext,
+        techniques: list[str],
+    ) -> list[int]:
+        """
+        Return variation weights from the
+        current style personality.
+
+        Falls back to equal weighting when no
+        personality is available.
+        """
+
+        personality = context.personality
+
+        if personality is None:
+
+            return [1] * len(
+                techniques
+            )
+
+        preferences = personality.variation
+
+        mapping = {
+
+            "neighbor":
+                preferences.neighbor,
+
+            "passing":
+                preferences.passing,
+
+            "repeat":
+                preferences.repeat,
+
+            "resolve":
+                preferences.resolve,
+
+        }
+
+        return [
+
+            mapping.get(
+                technique,
+                1
+            )
+
+            for technique in techniques
+
+        ]
+
     def _choose_technique(
         self,
         context: CompositionContext,
@@ -45,7 +95,8 @@ class IntentStrategy:
 
         #
         # Otherwise choose one of the remaining
-        # techniques.
+        # techniques using the style
+        # personality.
         #
 
         alternatives = [
@@ -60,9 +111,23 @@ class IntentStrategy:
 
         if alternatives:
 
-            return random.choice(
-                alternatives
+            weights = self._variation_weights(
+
+                context,
+
+                alternatives,
+
             )
+
+            return random.choices(
+
+                alternatives,
+
+                weights=weights,
+
+                k=1,
+
+            )[0]
 
         #
         # Fallback.
@@ -126,7 +191,9 @@ class IntentStrategy:
 
                 decision.variation,
 
-                list(techniques.keys())
+                list(
+                    techniques.keys()
+                ),
 
             )
 
@@ -163,7 +230,9 @@ class IntentStrategy:
 
                 decision.variation,
 
-                list(techniques.keys())
+                list(
+                    techniques.keys()
+                ),
 
             )
 
