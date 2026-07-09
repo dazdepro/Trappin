@@ -22,20 +22,20 @@ from engine.performance.velocity_humanizer import (
 class PerformancePipeline:
     """
     Applies performance processors
-    in sequence.
+    in a deterministic order.
     """
 
-    PROCESSORS = [
+    PROCESSORS = (
 
         Humanizer,
 
-        VelocityHumanizer,
+        GrooveProcessor,
 
         AccentProcessor,
 
-        GrooveProcessor,
+        VelocityHumanizer,
 
-    ]
+    )
 
     @classmethod
     def process(
@@ -43,14 +43,19 @@ class PerformancePipeline:
         events: list[MidiEvent]
     ) -> list[MidiEvent]:
         """
-        Run every registered processor
-        in sequence.
+        Run every registered processor.
+
+        Each processor returns a new list of
+        MIDI events, allowing the pipeline to
+        remain stateless and easy to extend.
         """
+
+        processed = events
 
         for processor in cls.PROCESSORS:
 
-            events = processor.apply(
-                events
+            processed = processor.apply(
+                processed
             )
 
-        return events
+        return processed
