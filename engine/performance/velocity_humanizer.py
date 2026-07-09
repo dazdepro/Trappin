@@ -18,8 +18,8 @@ from engine.performance.performance_processor import (
 
 class VelocityHumanizer(PerformanceProcessor):
     """
-    Applies small velocity variations while
-    preserving the musical character.
+    Applies musical velocity variation while
+    shaping dynamics across the phrase.
     """
 
     MIN_VELOCITY = 1
@@ -32,19 +32,56 @@ class VelocityHumanizer(PerformanceProcessor):
         events: list[MidiEvent]
     ) -> list[MidiEvent]:
         """
-        Apply subtle velocity variations.
+        Apply expressive velocity variations.
         """
 
         profile = PerformanceManager.profile()
 
         humanized = []
 
-        for event in events:
+        total_events = len(events)
+
+        for index, event in enumerate(events):
+
+            if total_events > 1:
+
+                progress = index / (
+                    total_events - 1
+                )
+
+            else:
+
+                progress = 0.0
+
+            #
+            # Dynamic curve
+            #
+
+            if progress < 0.25:
+
+                phrase_boost = -2
+
+            elif progress < 0.75:
+
+                phrase_boost = 3
+
+            else:
+
+                phrase_boost = 1
 
             variation = random.randint(
+
                 -profile.velocity_variation,
-                profile.velocity_variation
+
+                profile.velocity_variation,
+
             )
+
+            velocity = event.velocity
+
+            velocity += phrase_boost
+
+            velocity += variation
 
             velocity = max(
 
@@ -54,9 +91,9 @@ class VelocityHumanizer(PerformanceProcessor):
 
                     cls.MAX_VELOCITY,
 
-                    event.velocity + variation
+                    velocity,
 
-                )
+                ),
 
             )
 
