@@ -18,8 +18,8 @@ from engine.performance.performance_processor import (
 
 class Humanizer(PerformanceProcessor):
     """
-    Applies subtle timing variations while
-    preserving the musical structure.
+    Applies musical timing variation while
+    preserving phrase structure.
     """
 
     @classmethod
@@ -28,7 +28,9 @@ class Humanizer(PerformanceProcessor):
         events: list[MidiEvent]
     ) -> list[MidiEvent]:
         """
-        Apply small timing deviations.
+        Apply timing deviations that become
+        slightly more expressive as the phrase
+        develops.
         """
 
         profile = PerformanceManager.profile()
@@ -37,11 +39,46 @@ class Humanizer(PerformanceProcessor):
 
         previous_start = 0
 
-        for event in events:
+        total_events = len(events)
+
+        for index, event in enumerate(events):
+
+            if total_events > 1:
+
+                progress = index / (
+                    total_events - 1
+                )
+
+            else:
+
+                progress = 0.0
+
+            #
+            # Increase timing freedom as the
+            # phrase develops.
+            #
+
+            if progress < 0.25:
+
+                amount = int(
+                    profile.timing_humanize
+                    * 0.60
+                )
+
+            elif progress < 0.75:
+
+                amount = profile.timing_humanize
+
+            else:
+
+                amount = int(
+                    profile.timing_humanize
+                    * 1.20
+                )
 
             shift = random.randint(
-                -profile.timing_humanize,
-                profile.timing_humanize
+                -amount,
+                amount
             )
 
             start = max(
@@ -50,12 +87,15 @@ class Humanizer(PerformanceProcessor):
             )
 
             if start < previous_start:
+
                 start = previous_start
 
             humanized.append(
+
                 event.copy(
                     start_tick=start
                 )
+
             )
 
             previous_start = start
