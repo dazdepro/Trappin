@@ -12,10 +12,6 @@ from engine.phrase_intent import PhraseIntent
 
 @dataclass(slots=True, frozen=True)
 class MusicalDecision:
-    """
-    High-level musical direction for a phrase
-    bar.
-    """
 
     energy: str
 
@@ -25,65 +21,38 @@ class MusicalDecision:
 
 
 class MusicalDirector:
-    """
-    Coordinates musical decisions.
-    """
 
     STYLE_PROFILE = {
 
         "Atlanta": {
 
-            PhraseIntent.INTRODUCE: (
-                "medium",
-                "repeat",
-                "stable",
-            ),
+            PhraseIntent.INTRODUCE:
+                ("medium", "repeat", "stable"),
 
-            PhraseIntent.DEVELOP: (
-                "high",
-                "passing",
-                "build",
-            ),
+            PhraseIntent.DEVELOP:
+                ("high", "passing", "build"),
 
-            PhraseIntent.CONTRAST: (
-                "low",
-                "neighbor",
-                "release",
-            ),
+            PhraseIntent.CONTRAST:
+                ("low", "neighbor", "release"),
 
-            PhraseIntent.RESOLVE: (
-                "medium",
-                "resolve",
-                "resolve",
-            ),
+            PhraseIntent.RESOLVE:
+                ("medium", "resolve", "resolve"),
 
         },
 
         "default": {
 
-            PhraseIntent.INTRODUCE: (
-                "medium",
-                "repeat",
-                "stable",
-            ),
+            PhraseIntent.INTRODUCE:
+                ("medium", "repeat", "stable"),
 
-            PhraseIntent.DEVELOP: (
-                "high",
-                "neighbor",
-                "build",
-            ),
+            PhraseIntent.DEVELOP:
+                ("high", "neighbor", "build"),
 
-            PhraseIntent.CONTRAST: (
-                "low",
-                "passing",
-                "release",
-            ),
+            PhraseIntent.CONTRAST:
+                ("low", "passing", "release"),
 
-            PhraseIntent.RESOLVE: (
-                "medium",
-                "resolve",
-                "resolve",
-            ),
+            PhraseIntent.RESOLVE:
+                ("medium", "resolve", "resolve"),
 
         },
 
@@ -114,3 +83,33 @@ class MusicalDirector:
             tension=tension,
 
         )
+
+    @staticmethod
+    def evaluate_phrase_score(
+        variation_history: list[str],
+    ) -> int:
+        """
+        Simple phrase quality score.
+
+        Higher is better.
+        """
+
+        if not variation_history:
+            return 100
+
+        score = 100
+
+        #
+        # Penalise repeated techniques.
+        #
+
+        for previous, current in zip(
+            variation_history,
+            variation_history[1:],
+        ):
+
+            if previous == current:
+
+                score -= 15
+
+        return max(score, 0)
