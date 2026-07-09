@@ -19,9 +19,8 @@ from engine.performance.performance_processor import (
 
 class GrooveProcessor(PerformanceProcessor):
     """
-    Applies groove timing offsets to MIDI
-    events using the active performance
-    profile.
+    Applies groove timing offsets while
+    shaping groove across the phrase.
     """
 
     @classmethod
@@ -41,7 +40,43 @@ class GrooveProcessor(PerformanceProcessor):
 
         grooved = []
 
-        for event in events:
+        total_events = len(events)
+
+        for index, event in enumerate(events):
+
+            if total_events > 1:
+
+                progress = index / (
+                    total_events - 1
+                )
+
+            else:
+
+                progress = 0.0
+
+            #
+            # Groove grows through the phrase
+            #
+
+            if progress < 0.25:
+
+                strength = (
+                    profile.groove_strength
+                    * 0.80
+                )
+
+            elif progress < 0.75:
+
+                strength = (
+                    profile.groove_strength
+                )
+
+            else:
+
+                strength = (
+                    profile.groove_strength
+                    * 1.15
+                )
 
             offset = int(
 
@@ -49,7 +84,7 @@ class GrooveProcessor(PerformanceProcessor):
                     event.beat
                 )
 
-                * profile.groove_strength
+                * strength
 
             )
 
