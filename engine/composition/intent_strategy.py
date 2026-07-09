@@ -60,7 +60,8 @@ class IntentStrategy:
     ) -> Melody:
 
         decision = MusicalDirector.decide(
-            intent
+            intent,
+            context.rules.style_name,
         )
 
         if intent == PhraseIntent.INTRODUCE:
