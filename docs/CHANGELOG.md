@@ -1,112 +1,77 @@
-# TRAPPIN Changelog
+# Changelog
 
-All notable changes to the TRAPPIN project are documented in this file.
+All notable changes to the Trappin project will be documented in this file.
 
-The project follows capability-based versioning, where each release introduces a complete musical capability.
+The format is based on semantic versioning.
 
 ---
 
-# v1.0.0-alpha.4
+# v1.0.0 — Initial Public Release
+
+**Release Date:** July 9, 2026
 
 ## Added
 
-- VelocityEngine
-- Per-note expressive velocity generation
-- Velocity-aware MIDI rendering
+### Composition Engine
+
+* Phrase-based melody generation
+* Phrase structure engine
+* Musical Director
+* Intent Strategy
+* Variation Engine
+* Motif development
+* Style-aware composition
+* Rule-based composition workflow
+
+### Performance Engine
+
+* Performance Pipeline
+* Groove Processor
+* Accent Processor
+* Humanizer
+* Velocity Humanizer
+* Phrase-aware performance processing
+
+### MIDI
+
+* Standard MIDI file export
+* FL Studio compatible output
+* Performance-aware MIDI rendering
+
+### Styles
+
+* Atlanta style pack
+* Data-driven style configuration
+* JSON-based musical styles
+
+### Testing
+
+* Pytest configuration
+* Musical Director unit tests
+* Variation Engine unit tests
+* Performance Pipeline unit tests
+
+### Documentation
+
+* Architecture documentation
+* Composition engine documentation
+* Development guide
+* Style pack documentation
+* Release notes
 
 ## Changed
 
-- Melody now stores velocity profiles
-- MidiWriter now renders note-specific velocities
-- VariationEngine preserves expressive metadata
+* Established a modular project architecture.
+* Introduced phrase-level musical memory.
+* Added style-aware musical decision making.
+* Improved expressive performance processing.
+* Refined the composition workflow for maintainability and extensibility.
 
-## Fixed
+## Removed
 
-- Resolved missing velocity metadata during melody variation
-- Fixed MIDI export issues caused by incomplete Melody reconstruction
-
----
-
-# v1.0.0-alpha.3
-
-## Added
-
-- RegisterEngine
-- Style-based register selection
-
-## Changed
-
-- Melody now stores octave information
-- MidiWriter renders melodies using generated register
+* Removed unused legacy modules.
+* Cleaned up obsolete project files.
 
 ---
 
-# v1.0.0-alpha.2
-
-## Added
-
-- RhythmSelector
-- Rhythm pattern loading
-- Rhythm-aware MIDI timing
-
-## Changed
-
-- Melody now stores rhythm information
-- MIDI timing derived from rhythm patterns instead of fixed durations
-
----
-
-# v1.0.0-alpha.1
-
-## Added
-
-- PhraseBuilder
-- Composer
-- MelodyGenerator
-- VariationEngine
-- MIDI export
-- Phrase structures
-- Musical intent
-- Style Pack loading
-
----
-
-# Upcoming
-
-## Milestone 2
-
-Planned:
-
-- Humanizer
-- Phrase Dynamics
-- Accent modelling
-- Swing
-- Articulation
-
----
-
-## Milestone 3
-
-Planned:
-
-- Chord Engine
-- Bass Engine
-- Countermelody
-- Harmonic progression
-
----
-
-## Milestone 4
-
-Planned:
-
-- Arrangement Engine
-- Section Builder
-- Producer Toolkit
-- FL Studio enhancements
-
----
-
-Document Version : 1.0
-
-Applies To : TRAPPIN v1.0.0-alpha
+Future releases will be added below this section using the same format.
